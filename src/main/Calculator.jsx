@@ -23,6 +23,7 @@ export default class Calculator extends Component{
         super(props)
         this.clearMemory = this.clearMemory.bind(this)
         this.setOperation = this.setOperation.bind(this)
+        this.setUnaryOperation = this.setUnaryOperation.bind(this)
         this.addDigit = this.addDigit.bind(this)
     }
 
@@ -43,6 +44,42 @@ export default class Calculator extends Component{
 
     clearMemory(){
         this.setState({...initialState})
+    }
+
+    /*
+    Função que executa operações unárias (%, √, log)
+    Essas operações atuam sobre o valor atual do display
+    */
+    setUnaryOperation(operation){
+        const currentValue = this.state.values[this.state.current]
+        let result = 0
+
+        if(operation === '%'){
+            result = currentValue / 100
+        }
+        if(operation === '√'){
+            result = Math.sqrt(currentValue)
+        }
+        if(operation === 'log'){
+            result = Math.log10(currentValue)
+        }
+
+        let displayValue = '' + result
+        displayValue = this.checkDigitLimit(result, displayValue)
+
+        const values = [...this.state.values]
+        values[this.state.current] = result
+
+        const displayCalculate = this.state.current === 0 
+            ? displayValue 
+            : this.state.displayCalculate.slice(0, -String(currentValue).length) + displayValue
+
+        this.setState({
+            displayValue,
+            displayCalculate,
+            values,
+            clearDisplay: true
+        })
     }
 
     setOperation(operation){
@@ -198,21 +235,24 @@ export default class Calculator extends Component{
                 <Button label="AC" click = {this.clearMemory} double/>
                 <Button label="xʸ" click = {this.setOperation} operation/>
                 <Button label="/" click = {this.setOperation} operation/>
+                <Button label="%" click = {this.setUnaryOperation} operation/>
+                <Button label="√" click = {this.setUnaryOperation} operation/>
+                <Button label="log" click = {this.setUnaryOperation} operation/>
+                <Button label="*" click = {this.setOperation} operation/>
                 <Button label="7" click = {this.addDigit}/>
                 <Button label="8" click = {this.addDigit}/>
                 <Button label="9" click = {this.addDigit}/>
-                <Button label="*" click = {this.setOperation} operation/>
+                <Button label="-" click = {this.setOperation} operation/>
                 <Button label="4" click = {this.addDigit}/>
                 <Button label="5" click = {this.addDigit}/>
                 <Button label="6" click = {this.addDigit}/>
-                <Button label="-" click = {this.setOperation} operation/>
+                <Button label="+" click = {this.setOperation} operation/>
+                <Button label="1" click = {this.addDigit}/>
                 <Button label="2" click = {this.addDigit}/>
                 <Button label="3" click = {this.addDigit}/>
-                <Button label="1" click = {this.addDigit}/>
-                <Button label="+" click = {this.setOperation} operation/>
+                <Button label="=" click = {this.setOperation} operation/>
                 <Button label="0" click = {this.addDigit} double/>
                 <Button label="." click = {this.addDigit}/>
-                <Button label="=" click = {this.setOperation} operation/>
             </div>
         )
     }
